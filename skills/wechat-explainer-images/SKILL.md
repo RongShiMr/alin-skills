@@ -1,80 +1,51 @@
 ---
 name: wechat-explainer-images
-description: "Create a coherent 3:4 visual package for a Chinese WeChat article: one attention-first cover plus section explainer infographics, with article-aware planning, reusable warm-cream editorial styling, exact Chinese copy checks, image normalization, and Markdown insertion. Use when the user asks to turn an article or Markdown draft into 微信公众号配图、文章主图、章节信息图、解释型配图, or wants to reuse this specific visual system on another article."
+description: "将文章制作成统一风格的微信公众号图文：支持可独立阅读的多张总结图，以及封面与正文解释型配图。内置暖奶油纸雕（老模板）和钢笔杂志两个并列风格模板。用于公众号总结图、文章浓缩成几张图、章节信息图或明确要求复用这两套风格时。"
 ---
+# 公众号图文与解释型配图
 
-# WeChat Explainer Images
+读文章、提炼信息、规划图组、生成与校对共用一套流程。风格模板只决定视觉表达，不决定文章主题、知识顺序或图片数量。
 
-Turn a finished or near-finished article into a small visual system, not a pile of decorative pictures. Keep real screenshots as proof; add generated images only where a diagram makes an idea, structure, comparison, or process easier to understand.
+## 先确定风格与交付方式
 
-## Required workflow
+### 风格选择
 
-1. Read the source article completely, including frontmatter, headings, tables, screenshots, and existing image links.
-2. Read `references/planning-rules.md` and `references/prompt-templates.md` completely before planning or generating.
-3. Build a visual plan before making images. For every proposed asset state:
-   - filename;
-   - insertion point;
-   - communication job;
-   - exact title, subtitle, labels, and takeaway;
-   - main visual metaphor or diagram.
-4. Generate one cover and only the section images that materially improve comprehension.
-5. Use the built-in image-generation capability, one call per distinct asset.
-6. Inspect every result for hierarchy, legibility, exact Chinese text, and content accuracy. Fix errors with a targeted edit or regenerate.
-7. Run `scripts/normalize_image.py` on every accepted image so the final file is exactly 1080×1440 without stretching or destructive cropping.
-8. Save accepted images in a new versioned folder near the project assets. Do not overwrite existing assets unless the user explicitly asks.
-9. Write `prompts.md` beside the images with the final visual plan and prompts actually used.
-10. Update the article only after all images pass QA. Use links relative to the article when the project already follows that convention.
+| 用户说法 | 模板 | 必读资源 |
+|---|---|---|
+| 老模板、老风格、暖奶油、蓝橙绿、纸雕 | `warm-cream` | [老模板规则](references/styles/warm-cream.md)、[原有提示词](references/prompt-templates.md) |
+| 新模板、新风格、钢笔手绘、钢笔杂志 | `steel-pen-magazine` | [钢笔杂志规则与提示词](references/styles/steel-pen-magazine.md) |
 
-## Scope selection
+明确指定优先；继续当前任务时沿用已确认风格；没有任何风格上下文时用老模板，保持原有调用行为。换风格不改变已确认的核心文案。每次只读取并传入所选模板的参考图，不混合两套配色和笔触。
 
-Default to one cover plus one explainer for each major conceptual section that benefits from a visual. Combine adjacent sections when one visual can explain them together. Skip sections that are already clear, purely transitional, or fully demonstrated by a screenshot.
+### 交付方式
 
-For a long tutorial, a good target is usually one cover plus four to seven explainers. This is a guideline, not a quota.
+- **总结图**：用户要把文章浓缩成几张图、图片为主或公众号总结图时，读取 [总结图规划](references/summary-planning.md)。图片应独立讲清核心内容，两种风格均可使用。
+- **正文配图**：用户要文章封面、章节配图或解释型插图时，读取 [原有规划规则](references/planning-rules.md)。默认一张封面，加确实帮助理解的章节图。较长教程可参考一张封面加四至七张解释图，不是固定数量。
+- 单纯更换风格时沿用当前交付方式。明确是正文配图时，不能因选择钢笔杂志就擅自改为整篇总结图。
 
-## Reference assets
+总结图使用自己的内容密度和首图规则，不受正文配图“少量标签、配合段落阅读”的限制。模板中的配色、字形和插画规则始终有效。所有资源路径均相对于技能根目录。
 
-Use these bundled files as style references only:
+## 共用流程
 
-- `assets/cover-style-reference.png` for the cover's visual hierarchy and editorial finish.
-- `assets/explainer-style-reference.png` for inline information-card structure.
+1. 完整读取源文章及已有素材，包含标题、正文、表格、截图和来源。优先使用用户指定文章，不能仅凭标题编造内容。
+2. 确认上述交付方式和风格，读取对应规划与模板。先查看所用参考图片，再调用内置生图。
+3. 生成前列出图文计划：文件名、页序或插入位置、沟通目的、准确标题与全部图内文案、图解关系、参考图。图数随内容决定。
+4. 一张图一个生成调用。参考图仅控制风格、间距、轮廓和层次，不能照搬其中的产品、文字、代码、图标主体或统计。后续图片可追加本套已通过检查的首图作为一致性参考。
+5. 逐张核对文字、阅读顺序和图解关系。有错误时仅修正具体区域；需要实际界面证据时使用真实截图，生成图不能伪装成截图。
+6. 保留原始生成图。对通过检查的图片运行 `scripts/normalize_image.py 输入图片 输出图片`，最终交付为1080×1440、竖版3:4，等比处理，不拉伸裁切。
+7. 保存到项目资产下的新版本目录。OrbitOS 使用 `20_项目/assets/{项目名}/infographic/{风格-版本}/`，已有专用产物目录时遵循项目结构。保存实际使用的完整提示词、风格标识、文案与图片索引到中文说明文件；不覆盖既有图片。
+8. 全部通过检查后，按任务需要交付独立图组或插入正文，并更新项目产物索引；验证图片链接存在。保存素材不等于获得公开发布授权。
 
-Tell the image model explicitly that a reference controls style, spacing, palette, outline language, and finish only. Never copy its product names, logos, text, layout objects, or subject matter into the new article.
+## 共用检查
 
-## Non-negotiable design rules
+- 中文无错字、漏字、重复、裁切；技术字段与代码逐字符检查，代码另附可复制文本。
+- 读者能辨认本页结论、主体与下一步；总结图不依赖图外段落补足关键关系。
+- 箭头起点、终点、步骤次序正确；并列观点不强行串成流程。
+- 不伪造统计、价格、实测结果或软件界面。原文涉及易变化信息时核对来源或明确省略。
+- 图片增加结构，不是把段落缩小后塞进卡片；装饰不遮挡信息。
+- 同套图字形、颜色、页眉与页码一致，版式可随内容变化。
+- 最终1080×1440；索引与图片链接有效。
 
-- Final canvas: 1080×1440, portrait 3:4, for WeChat article use.
-- Warm cream technical-paper background with a very subtle blue blueprint grid.
-- Engineering blue is primary; warm orange marks the key tension or action; mint green marks completion or safe outcomes; dark navy defines text and rounded outlines.
-- Flat editorial infographic, paper-cut depth, restrained shadows, generous margins.
-- Each image must communicate one idea at a glance and a second layer on closer reading.
-- Use concrete visual flow: input → process → output, before → after, system roles, staged pipeline, or guarded decision.
-- Keep Chinese copy short and exact. Prefer 2–8 Chinese characters per label.
-- Avoid fake UI, fake screenshots, logos, watermarks, QR codes, tiny body text, excessive decoration, gradients that reduce contrast, and English filler.
+## 维护约束
 
-## Cover rules
-
-- One large focal object or scene, readable at phone-feed size.
-- Strong headline, short supporting line, and at most three small hook labels.
-- The visual should create curiosity before explaining the whole article.
-- The cover may be more dramatic than inline cards, but must remain in the same visual family.
-
-## Inline explainer rules
-
-- Small eyebrow label, large title, one-line subtitle.
-- One central diagram with obvious reading order.
-- Three to five concise labels are usually enough.
-- End with a bottom takeaway or safety strip that states the section's conclusion.
-- Screenshots prove that a step happened; explainers show why the step matters or how pieces relate.
-
-## Quality gate
-
-Reject or revise an image if any of these are true:
-
-- Chinese text is wrong, duplicated, garbled, or clipped.
-- The image repeats the paragraph without adding structure.
-- The reading order is unclear in three seconds.
-- Decorative objects compete with the central idea.
-- The result copies visible content from a reference asset.
-- The accepted file is not exactly 1080×1440.
-
-After insertion, verify that every linked file exists and that the Markdown still renders in the project's existing style.
+这是一个 skill 下的并列风格模板。新增或调整某套风格只修改它自己的规则与参考图。原有 `assets/cover-style-reference.png`、`assets/explainer-style-reference.png`、`references/prompt-templates.md` 和老模板风格规则保持原样，除非用户明确要求修改老风格。
